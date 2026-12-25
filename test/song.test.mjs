@@ -13,7 +13,7 @@ import { loadSong, onsets, formatHap } from '../scripts/song.mjs';
 
 const SONG = fileURLToPath(new URL('../smalltown-boy.js', import.meta.url));
 const SNAPSHOTS = new URL('./snapshots/', import.meta.url);
-// Long enough to cover every part: the drums run 143 bars, the tempo 140.
+// The song is 128 bars. 16 more check that every part starts over together.
 const BARS = 144;
 
 const pattern = await loadSong(SONG);

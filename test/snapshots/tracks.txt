@@ -1,9 +1,9 @@
 cornflowerblue   680 events
-goldenrod        1016 events
-khaki            508 events
+goldenrod        896 events
+khaki            448 events
 limegreen        6 events
 mediumpurple     24 events
 mediumslateblue  432 events
-navajowhite      508 events
-palegoldenrod    520 events
+navajowhite      448 events
+palegoldenrod    472 events
 steelblue        1152 events

@@ -10,17 +10,11 @@ const prefetchListResponse = await fetch(prefetchListUrl);
 const urls = await prefetchListResponse.json();
 await Promise.allSettled(urls.map((u) => fetch(u)));
 
-// TODO(structure): parts loop after different lengths: the masks after 128
-//   bars, .cps(arrange) after 140 (8+4+128), $drums after 143 (15+1+127).
-//   Past bar 128 the lead drops out and violin/vocal come back, at 140 the
-//   tempo falls back to 0.5, at 143 the drums go silent for 15 bars.
-//   Use one constant, e.g.:
-//     const SONG = 128
-//     arrange([15, `~`], [1, fill], [SONG - 16, groove])         // drums
-//     arrange([8, `0.5`], [4, ramp], [SONG - 12, `0.5604`])      // tempo
-//     $lead.mask(arrange([4, `0`], [SONG - 4, `1`]))             // masks
-//   Going further: one top-level arrange of sections (intro, verse, ...)
-//   instead of a separate mask on each track.
+// Song length in bars (cycles). Every part is arranged to this length, so
+//   they all loop together.
+// IDEA: one top-level arrange of sections (intro, verse, ...) instead of a
+//   separate mask on each track.
+const SONG = 128;
 
 /*
   Sound design: instruments, as functions that take a note pattern
@@ -113,7 +107,6 @@ const $snare = sound(`sd:5,sd:6`).room(0.25).roomfade(0.05);
 
 const $bassdrum = sound(`bd*4`);
 
-// TODO: see TODO(structure) above: 15 + 1 + 127 = 143 bars, not 128.
 // IDEA: after bar 16 the same loop runs for ~110 bars. Add a breakdown, e.g.
 //   drop kick and hats for 8 bars and sweep the pads with
 //   .lpf(sine.range(400, 4000).slow(8)), then bring everything back.
@@ -121,7 +114,7 @@ const $drums = arrange(
   [15, `~`],
   [1, $snare.struct(`~ x x ~ ~ x x [x x]`).color('palegoldenrod')],
   [
-    127,
+    SONG - 16,
     stack(
       $snare.struct(`[~ x]*2`).color('palegoldenrod'),
       $tamb.color('khaki'),
@@ -141,20 +134,27 @@ const $drums = arrange(
 const BPM = 134.5;
 
 stack(
-  // TODO: see TODO(structure): this mask is 128 bars long.
-  $vocal.mask(`<0!6 1!6 0!116>`).color('limegreen')._punchcard(),
-  $violin.mask(`<0!4 1!12 0!112>`).color('mediumpurple')._punchcard(),
-  $lead.mask(`<0!4 1!124>`).color('cornflowerblue')._punchcard(),
+  $vocal
+    .mask(arrange([6, `0`], [6, `1`], [SONG - 12, `0`]))
+    .color('limegreen')
+    ._punchcard(),
+  $violin
+    .mask(arrange([4, `0`], [12, `1`], [SONG - 16, `0`]))
+    .color('mediumpurple')
+    ._punchcard(),
+  $lead
+    .mask(arrange([4, `0`], [SONG - 4, `1`]))
+    .color('cornflowerblue')
+    ._punchcard(),
   $pads.color('mediumslateblue')._punchcard(),
   $bass.color('steelblue')._punchcard(),
   $drums._punchcard(),
 )
   // Works properly only with cps: density/cpm drop events
-  // TODO: see TODO(structure): 8 + 4 + 128 = 140 bars, not 128.
   .cps(
     arrange(
       [8, `0.5`],
       [4, saw.rangex(0.5, BPM / 240).slow(4)],
-      [128, pure(BPM / 240)],
+      [SONG - 12, pure(BPM / 240)],
     ),
   );
