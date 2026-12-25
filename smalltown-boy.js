@@ -90,13 +90,12 @@ const $tamb = sound(`<[~ tb]*4>`).gain(0.2);
   Drums
 */
 
-// IDEA: every hat is at the same gain, which sounds mechanical. Accent the
-//   offbeats, e.g. .gain(`[.15 .22]*4`) or .gain(perlin.range(.15, .22)).
 const $hihat = stack(
   sound(`<[hh!8]!3 [hh!7 ~]>`).decay(0.05),
   sound(`<~!3 [~!6 oh]>`).decay(0.3),
 )
-  .gain(0.2)
+  // Offbeat 8ths louder than the downbeats, so the hats groove.
+  .gain(`[.15 .22]*4`)
   .lpf(8000);
 
 const $snare = sound(`sd:5,sd:6`).room(0.25).roomfade(0.05);
