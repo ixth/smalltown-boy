@@ -10,11 +10,34 @@ const prefetchListResponse = await fetch(prefetchListUrl);
 const urls = await prefetchListResponse.json();
 await Promise.allSettled(urls.map((u) => fetch(u)));
 
-// Song length in bars (cycles). Every part is arranged to this length, so
-//   they all loop together.
-// IDEA: one top-level arrange of sections (intro, verse, ...) instead of a
-//   separate mask on each track.
-const SONG = 128;
+/*
+  Structure: the sections of the song, in bars (cycles), and the parts that
+  play in each
+*/
+
+const sections = [
+  { name: 'intro', bars: 4, parts: 'pads bass' },
+  { name: 'verse', bars: 2, parts: 'pads bass lead violin' },
+  { name: 'vocal', bars: 6, parts: 'pads bass lead violin vocal' },
+  { name: 'verse', bars: 3, parts: 'pads bass lead violin' },
+  { name: 'fill', bars: 1, parts: 'pads bass lead violin fill' },
+  {
+    name: 'groove',
+    bars: 112,
+    parts: 'pads bass lead snare tamb hihat bassdrum',
+  },
+];
+
+const SONG = sections.reduce((bars, section) => bars + section.bars, 0);
+
+// A mask for one part: 1 in the sections it plays in, 0 elsewhere.
+const during = (part) =>
+  arrange(
+    ...sections.map(({ bars, parts }) => [
+      bars,
+      parts.split(' ').includes(part) ? `1` : `0`,
+    ]),
+  );
 
 /*
   Sound design: instruments, as functions that take a note pattern
@@ -105,18 +128,15 @@ const $bassdrum = sound(`bd*4`);
 // IDEA: after bar 16 the same loop runs for ~110 bars. Add a breakdown, e.g.
 //   drop kick and hats for 8 bars and sweep the pads with
 //   .lpf(sine.range(400, 4000).slow(8)), then bring everything back.
-const $drums = arrange(
-  [15, `~`],
-  [1, $snare.struct(`~ x x ~ ~ x x [x x]`).color('palegoldenrod')],
-  [
-    SONG - 16,
-    stack(
-      $snare.struct(`[~ x]*2`).color('palegoldenrod'),
-      $tamb.color('khaki'),
-      $hihat.late(1).color('goldenrod'),
-      $bassdrum.color('navajowhite'),
-    ),
-  ],
+const $drums = stack(
+  $snare
+    .struct(`~ x x ~ ~ x x [x x]`)
+    .mask(during('fill'))
+    .color('palegoldenrod'),
+  $snare.struct(`[~ x]*2`).mask(during('snare')).color('palegoldenrod'),
+  $tamb.mask(during('tamb')).color('khaki'),
+  $hihat.late(1).mask(during('hihat')).color('goldenrod'),
+  $bassdrum.mask(during('bassdrum')).color('navajowhite'),
 )
   .bank('LinnDrum')
   .postgain(0.5);
@@ -129,20 +149,11 @@ const $drums = arrange(
 const BPM = 134.5;
 
 stack(
-  $vocal
-    .mask(arrange([6, `0`], [6, `1`], [SONG - 12, `0`]))
-    .color('limegreen')
-    ._punchcard(),
-  $violin
-    .mask(arrange([4, `0`], [12, `1`], [SONG - 16, `0`]))
-    .color('mediumpurple')
-    ._punchcard(),
-  $lead
-    .mask(arrange([4, `0`], [SONG - 4, `1`]))
-    .color('cornflowerblue')
-    ._punchcard(),
-  $pads.color('mediumslateblue')._punchcard(),
-  $bass.color('steelblue')._punchcard(),
+  $vocal.mask(during('vocal')).color('limegreen')._punchcard(),
+  $violin.mask(during('violin')).color('mediumpurple')._punchcard(),
+  $lead.mask(during('lead')).color('cornflowerblue')._punchcard(),
+  $pads.mask(during('pads')).color('mediumslateblue')._punchcard(),
+  $bass.mask(during('bass')).color('steelblue')._punchcard(),
   $drums._punchcard(),
 )
   // Works properly only with cps: density/cpm drop events
