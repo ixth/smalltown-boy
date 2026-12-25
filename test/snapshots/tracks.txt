@@ -5,5 +5,5 @@ limegreen        6 events
 mediumpurple     24 events
 mediumslateblue  432 events
 navajowhite      416 events
-palegoldenrod    472 events
+palegoldenrod    480 events
 steelblue        1152 events

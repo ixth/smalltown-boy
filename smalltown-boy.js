@@ -27,7 +27,8 @@ const sections = [
     parts: 'pads bass lead snare tamb hihat bassdrum',
   },
   // Kick and hats drop out for a while, so the groove hits harder on return.
-  { name: 'breakdown', bars: 8, parts: 'pads bass lead snare tamb' },
+  { name: 'breakdown', bars: 7, parts: 'pads bass lead snare tamb' },
+  { name: 'fill', bars: 1, parts: 'pads bass lead tamb fill' },
   {
     name: 'groove',
     bars: 56,
