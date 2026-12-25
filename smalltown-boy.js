@@ -34,10 +34,6 @@ const harp = (pat) => pat.sound('folkharp').lpf(4000);
 const strings = (pat) =>
   pat.sound('gm_synth_strings_2').adsr(`.5:.2:.75:.75`).chorus(1).gain(0.2);
 
-// TODO: at cps 0.56 each 8th note lasts ~0.22 s, but lpattack(.8) takes 0.8 s,
-//   so the filter envelope never gets near its peak and you mostly hear the
-//   base lpf. For movement on each note, try something like
-//   .lpattack(.02).lpdecay(.15).lpenv(3) with a lower .lpf.
 const synthBass = (pat) =>
   pat
     .sound('gm_synth_bass_2')
