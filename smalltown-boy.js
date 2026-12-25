@@ -23,7 +23,14 @@ const sections = [
   { name: 'fill', bars: 1, parts: 'pads bass lead violin fill' },
   {
     name: 'groove',
-    bars: 112,
+    bars: 48,
+    parts: 'pads bass lead snare tamb hihat bassdrum',
+  },
+  // Kick and hats drop out for a while, so the groove hits harder on return.
+  { name: 'breakdown', bars: 8, parts: 'pads bass lead snare tamb' },
+  {
+    name: 'groove',
+    bars: 56,
     parts: 'pads bass lead snare tamb hihat bassdrum',
   },
 ];
@@ -125,9 +132,6 @@ const $snare = sound(`sd:5,sd:6`).room(0.25).roomfade(0.05);
 
 const $bassdrum = sound(`bd*4`);
 
-// IDEA: after bar 16 the same loop runs for ~110 bars. Add a breakdown, e.g.
-//   drop kick and hats for 8 bars and sweep the pads with
-//   .lpf(sine.range(400, 4000).slow(8)), then bring everything back.
 const $drums = stack(
   $snare
     .struct(`~ x x ~ ~ x x [x x]`)
