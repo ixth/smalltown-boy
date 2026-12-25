@@ -137,6 +137,9 @@ const $drums = arrange(
   Mix
 */
 
+// Beats per minute. A cycle is one bar of 4 beats, so cps = BPM / 240.
+const BPM = 134.5;
+
 stack(
   // TODO: see TODO(structure): this mask is 128 bars long.
   $vocal.mask(`<0!6 1!6 0!116>`).color('limegreen')._punchcard(),
@@ -147,10 +150,13 @@ stack(
   $drums._punchcard(),
 )
   // Works properly only with cps: density/cpm drop events
-  // TODO: 0.5604 is hard to read: const BPM = 134.5, then BPM / 240.
   // NOTE: the ramp ends at 0.5625, then steps down to 0.5604. Probably
   //   inaudible, but making the two values match costs nothing.
   // TODO: see TODO(structure): 8 + 4 + 128 = 140 bars, not 128.
   .cps(
-    arrange([8, `0.5`], [4, saw.rangex(0.5, 0.5625).slow(4)], [128, `0.5604`]),
+    arrange(
+      [8, `0.5`],
+      [4, saw.rangex(0.5, 0.5625).slow(4)],
+      [128, pure(BPM / 240)],
+    ),
   );
