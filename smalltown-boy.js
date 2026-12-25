@@ -111,8 +111,8 @@ s(`
   gm_synth_bass_2,
   gm_synth_strings_2,
   folkharp
-`).gain(0.001),
-  
+`).gain(0.001)
+
 /*
   Mix
 */
