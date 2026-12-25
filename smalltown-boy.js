@@ -114,12 +114,15 @@ let $drums =
 stack(
   $vocal
     .mask("<0!6 1!6 0!116>")
-    .color("limegreen"),
+    .color("limegreen")
+    ._punchcard()
+  ,
   $violin
     .scale("C4:minor")
     .mask("<0!4 1!12 0!112>")
     .color("mediumpurple")
-    ._punchcard(),
+    ._punchcard()
+  ,
   $lead
     .scale("C4:minor")
     .mask("<0!4 1!124>")
