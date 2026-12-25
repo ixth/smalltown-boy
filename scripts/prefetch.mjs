@@ -16,11 +16,14 @@ import gm from '@strudel/soundfonts/gm.mjs';
 
 const [file, out = 'prefetch.json', cycles = 256] = process.argv.slice(2);
 if (!file) {
-  console.error('usage: node scripts/prefetch.mjs <song.js> [out.json] [cycles]');
+  console.error(
+    'usage: node scripts/prefetch.mjs <song.js> [out.json] [cycles]',
+  );
   process.exit(1);
 }
 
-// Sample maps the strudel.cc REPL loads by default (website/src/repl/prebake.mjs)
+// Sample maps the strudel.cc REPL loads by default
+// (website/src/repl/prebake.mjs)
 const CDN = 'https://strudel.b-cdn.net';
 const SOUNDFONT_URL = 'https://felixroos.github.io/webaudiofontdata/sound';
 const sampleMaps = [
@@ -38,10 +41,19 @@ await core.evalScope(core, import('@strudel/mini'), import('@strudel/tonal'));
 globalThis.samples = (map, base) => sampleMaps.push([map, base]);
 
 // Visual-only methods from @strudel/draw: make them no-ops.
-for (const name of ['punchcard', 'pianoroll', 'scope', 'spiral', 'pitchwheel', 'spectrum']) {
-  core.Pattern.prototype[name] = core.Pattern.prototype['_' + name] = function () {
+for (const name of [
+  'punchcard',
+  'pianoroll',
+  'scope',
+  'spiral',
+  'pitchwheel',
+  'spectrum',
+]) {
+  const noop = function () {
     return this;
   };
+  core.Pattern.prototype[name] = noop;
+  core.Pattern.prototype[`_${name}`] = noop;
 }
 
 // The song fetches the current prefetch list. Answer with an empty list
@@ -54,30 +66,48 @@ globalThis.fetch = realFetch;
 // name -> array of urls, or { note: [urls] } for pitched sample sets
 const sounds = {};
 for (const [map, base] of sampleMaps) {
-  const [json, jsonBase] = typeof map === 'string' ? await fetchSampleMap(map) : [map, ''];
-  processSampleMap(json, (key, value) => (sounds[key] = value), base || json._base || jsonBase);
+  const [json, jsonBase] =
+    typeof map === 'string' ? await fetchSampleMap(map) : [map, ''];
+  processSampleMap(
+    json,
+    (key, value) => (sounds[key] = value),
+    base || json._base || jsonBase,
+  );
 }
 
 const urls = new Set();
 const missing = new Set();
 for (const hap of pattern.queryArc(0, Number(cycles))) {
-  const value = hap.value;
-  if (typeof value !== 'object' || !value.s || ['-', '~', '_'].includes(value.s)) continue;
+  const { value } = hap;
+  if (
+    typeof value !== 'object' ||
+    !value.s ||
+    ['-', '~', '_'].includes(value.s)
+  ) {
+    continue;
+  }
   const name = value.bank ? `${value.bank}_${value.s}` : value.s;
 
   if (gm[name]) {
     const fonts = gm[name];
-    urls.add(`${SOUNDFONT_URL}/${fonts[getSoundIndex(value.n ?? 0, fonts.length)]}.js`);
+    urls.add(
+      `${SOUNDFONT_URL}/${fonts[getSoundIndex(value.n ?? 0, fonts.length)]}.js`,
+    );
   } else if (sounds[name]) {
     // new URL() escapes spaces the way the browser will request them
-    urls.add(new URL(getCommonSampleInfo({ n: 0, ...value }, sounds[name]).url).href);
+    urls.add(
+      new URL(getCommonSampleInfo({ n: 0, ...value }, sounds[name]).url).href,
+    );
   } else {
     missing.add(name);
   }
 }
 
-// Synths (sine, sawtooth, ...) need no download; anything else is probably a typo.
-if (missing.size) console.error('not found in any sample map:', [...missing].join(', '));
+// Synths (sine, sawtooth, ...) need no download; anything else is probably a
+// typo.
+if (missing.size) {
+  console.error('not found in any sample map:', [...missing].join(', '));
+}
 // Written to a file, not stdout: Strudel prints a banner to stdout on import.
-await writeFile(out, JSON.stringify([...urls].sort(), null, 2) + '\n');
+await writeFile(out, `${JSON.stringify([...urls].sort(), null, 2)}\n`);
 console.error(`${urls.size} urls written to ${out}`);

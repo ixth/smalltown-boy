@@ -16,7 +16,9 @@ import { loadSong, onsets, formatTime, formatValues } from './song.mjs';
 
 const [file, from = 0, to = 1, ...filters] = process.argv.slice(2);
 if (!file) {
-  console.error('usage: node scripts/events.mjs <song.js> [from] [to] [key=value...]');
+  console.error(
+    'usage: node scripts/events.mjs <song.js> [from] [to] [key=value...]',
+  );
   process.exit(1);
 }
 

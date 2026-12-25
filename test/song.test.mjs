@@ -17,18 +17,31 @@ const SNAPSHOTS = new URL('./snapshots/', import.meta.url);
 const BARS = 144;
 
 const pattern = await loadSong(SONG);
-const tracks = Map.groupBy(onsets(pattern, 0, BARS), (h) => h.value?.color ?? 'uncolored');
+const tracks = Map.groupBy(
+  onsets(pattern, 0, BARS),
+  (h) => h.value?.color ?? 'uncolored',
+);
 
 // Plain text in, plain text out, so the snapshot files diff line by line.
-const asText = { serializers: [(lines) => lines.join('\n') + '\n'] };
+const asText = { serializers: [(lines) => `${lines.join('\n')}\n`] };
 
 test('tracks', (t) => {
-  const summary = [...tracks].map(([name, haps]) => `${name.padEnd(16)} ${haps.length} events`);
-  t.assert.fileSnapshot(summary.sort(), fileURLToPath(new URL('tracks.txt', SNAPSHOTS)), asText);
+  const summary = [...tracks].map(
+    ([name, haps]) => `${name.padEnd(16)} ${haps.length} events`,
+  );
+  t.assert.fileSnapshot(
+    summary.sort(),
+    fileURLToPath(new URL('tracks.txt', SNAPSHOTS)),
+    asText,
+  );
 });
 
 for (const [name, haps] of tracks) {
   test(name, (t) => {
-    t.assert.fileSnapshot(haps.map(formatHap), fileURLToPath(new URL(`${name}.txt`, SNAPSHOTS)), asText);
+    t.assert.fileSnapshot(
+      haps.map(formatHap),
+      fileURLToPath(new URL(`${name}.txt`, SNAPSHOTS)),
+      asText,
+    );
   });
 }
