@@ -124,16 +124,9 @@ const $drums = arrange(
     127,
     stack(
       $snare.struct(`[~ x]*2`).color('palegoldenrod'),
-      // TODO: arrange starts each section at its own cycle 0, so .late(1)
-      //   does nothing on $tamb and $bassdrum (every cycle is the same): they
-      //   don't come in a bar later. If that was the intent, give them their
-      //   own arrange slot; otherwise remove these .late(1) calls.
-      $tamb.late(1).color('khaki'),
-      // TODO: here .late(1) only moves where the 4-bar phrase starts: the open
-      //   hat lands at the end of the Cm bar (16, 20, ...). Without it, it
-      //   lands at the end of the Eb bar, as a turnaround, the more usual spot.
+      $tamb.color('khaki'),
       $hihat.late(1).color('goldenrod'),
-      $bassdrum.late(1).color('navajowhite'),
+      $bassdrum.color('navajowhite'),
     ),
   ],
 )
