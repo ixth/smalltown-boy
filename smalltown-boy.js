@@ -95,7 +95,7 @@ let $drums =
         .color("goldenrod"),
       $bassdrum
         .late(1)
-        .color("havjowhite"),
+        .color("navajowhite"),
     )]
   )
   .bank("LinnDrum")
