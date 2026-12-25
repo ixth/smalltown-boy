@@ -150,13 +150,11 @@ stack(
   $drums._punchcard(),
 )
   // Works properly only with cps: density/cpm drop events
-  // NOTE: the ramp ends at 0.5625, then steps down to 0.5604. Probably
-  //   inaudible, but making the two values match costs nothing.
   // TODO: see TODO(structure): 8 + 4 + 128 = 140 bars, not 128.
   .cps(
     arrange(
       [8, `0.5`],
-      [4, saw.rangex(0.5, 0.5625).slow(4)],
+      [4, saw.rangex(0.5, BPM / 240).slow(4)],
       [128, pure(BPM / 240)],
     ),
   );
