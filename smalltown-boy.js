@@ -1,6 +1,11 @@
 // Smalltown Boy @by ixth
 samples('github:ixth/smalltown-boy')
 
+const urls = await fetch('https://raw.githubusercontent.com/ixth/smalltown-boy/main/prefetch.json')
+  .then(r => r.json())
+await Promise.all(urls.map(u => fetch(u)))
+
+
 /*
   Melodic section
 */
@@ -101,17 +106,6 @@ let $drums =
   .bank("LinnDrum")
   .postgain(0.5)
 
-
-/*
-  Preload samples
-*/
-s(`
-  cry,
-  to_your_soul,
-  gm_synth_bass_2,
-  gm_synth_strings_2,
-  folkharp
-`).gain(0.001)
 
 /*
   Mix
